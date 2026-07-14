@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>办公自动化助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+            max-width: 1400px;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar {
+            width: 320px;
+            background: #1a1a2e;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .tool-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .tool-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tool-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .tool-item .icon {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+        
+        .tool-item .name {
+            font-weight: bold;
+            display: block;
+        }
+        
+        .tool-item .desc {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+            margin-top: 4px;
+        }
+        
+        .upload-area {
+            margin-top: 20px;
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .upload-area:hover {
+            border-color: #667eea;
+        }
+        
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+        
+        .chat-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chat-header h1 {
+            font-size: 20px;
+            color: #333;
+        }
+        
+        .chat-header .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message.assistant {
+            justify-content: flex-start;
+        }
+        
+        .message .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .message.user .avatar {
+            background: #667eea;
+            color: white;
+            margin-left: 10px;
+        }
+        
+        .message.assistant .avatar {
+            background: #e9ecef;
+            color: #333;
+            margin-right: 10px;
+        }
+        
+        .message .content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .message.user .content {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.assistant .content {
+            background: #f1f3f5;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .typing {
+            display: flex;
+            align-items: center;
+            color: #999;
+            font-size: 14px;
+            padding: 10px 20px;
+        }
+        
+        .typing .dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        
+        .typing .dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing .dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+        
+        .input-box {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-box input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .input-box input:focus {
+            border-color: #667eea;
+        }
+        
+        .input-box button {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .input-box button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .input-box button:active {
+            transform: translateY(0);
+        }
+        
+        .logs-section {
+            margin-top: 10px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .logs-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        
+        .logs-header:hover {
+            background: #e9ecef;
+        }
+        
+        .logs-header h3 {
+            font-size: 14px;
+            color: #666;
+            margin: 0;
+        }
+        
+        .logs-content {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            display: none;
+        }
+        
+        .logs-content.expanded {
+            display: block;
+        }
+        
+        .log-item {
+            background: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .log-item .tool-name {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .log-item .args {
+            color: #888;
+            font-family: monospace;
+            font-size: 11px;
+            word-break: break-all;
+        }
+        
+        .log-item .result {
+            color: #333;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+        
+        .success-msg {
+            color: #28a745;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .clear-btn {
+            padding: 6px 12px;
+            background: #e9ecef;
+            color: #666;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .clear-btn:hover {
+            background: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>🔧 可用工具</h2>
+            <div class="tool-list" id="toolList"></div>
+            
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="fileInput" accept=".csv,.xlsx,.txt">
+                <div>📁 点击上传文件</div>
+                <div style="font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 5px;">支持 CSV、Excel、TXT</div>
+            </div>
+        </div>
+        
+        <div class="chat-area">
+            <div class="chat-header">
+                <h1>🤖 办公自动化助手</h1>
+                <div style="display: flex; align-items: center;">
+                    <span id="userId" style="font-size: 12px; color: #666; margin-right: 10px;"></span>
+                    <div class="avatar">🤖</div>
+                </div>
+            </div>
+            
+            <div class="messages" id="messages"></div>
+            
+            <div class="typing" id="typing" style="display: none;">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <span>正在分析需求...</span>
+            </div>
+            
+            <div class="input-area">
+                <div class="input-box">
+                    <input type="text" id="messageInput" placeholder="请描述您的办公需求..." autocomplete="off">
+                    <button onclick="sendMessage()">发送</button>
+                </div>
+                
+                <div class="logs-section" id="logsSection" style="display: none;">
+                    <div class="logs-header" onclick="toggleLogs()">
+                        <h3>📜 任务执行日志</h3>
+                        <span id="logsToggleIcon">▼</span>
+                    </div>
+                    <div class="logs-content" id="logsContent">
+                        <div id="logsList"></div>
+                        <button class="clear-btn" onclick="clearLogs()" style="margin-top: 10px; margin-left: 0;">清空日志</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const userId = localStorage.getItem('userId') || 'user_' + Date.now();
+        localStorage.setItem('userId', userId);
+        document.getElementById('userId').textContent = userId.slice(0, 8) + '...';
+        
+        const tools = [
+            { name: 'file_reader', description: '读取文本文件、CSV、Excel内容', icon: '📄' },
+            { name: 'data_analyzer', description: '数据汇总统计、相关性分析、筛选', icon: '📊' },
+            { name: 'web_scraper', description: '抓取网页内容并提取信息', icon: '🌐' },
+            { name: 'report_generator', description: '生成Markdown格式报告', icon: '📝' },
+            { name: 'calculator', description: '数学计算工具', icon: '🧮' }
+        ];
+        
+        function renderTools() {
+            const container = document.getElementById('toolList');
+            tools.forEach(tool => {
+                const div = document.createElement('div');
+                div.className = 'tool-item';
+                div.innerHTML = `
+                    <span class="icon">${tool.icon}</span>
+                    <span class="name">${tool.name}</span>
+                    <span class="desc">${tool.description}</span>
+                `;
+                div.onclick = () => {
+                    document.getElementById('messageInput').value = `使用${tool.icon}${tool.name}工具：${tool.description}`;
+                    document.getElementById('messageInput').focus();
+                };
+                container.appendChild(div);
+            });
+        }
+        
+        function addMessage(text, isUser) {
+            const container = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = `message ${isUser ? 'user' : 'assistant'}`;
+            div.innerHTML = `
+                <div class="avatar">${isUser ? '👤' : '🤖'}</div>
+                <div class="content">${text}</div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function addLogs(steps) {
+            const section = document.getElementById('logsSection');
+            const list = document.getElementById('logsList');
+            
+            steps.forEach((step, index) => {
+                const div = document.createElement('div');
+                div.className = 'log-item';
+                let html = `<strong>步骤 ${index + 1}:</strong><br>`;
+                if (step.tool) html += `<span class="tool-name">工具: ${step.tool}</span><br>`;
+                if (step.args) {
+                    const argsStr = JSON.stringify(step.args);
+                    html += `<span class="args">参数: ${argsStr.length > 100 ? argsStr.substring(0, 100) + '...' : argsStr}</span><br>`;
+                }
+                if (step.result) {
+                    const result = typeof step.result === 'string' ? step.result : JSON.stringify(step.result);
+                    html += `<span class="result">结果: ${result.length > 150 ? result.substring(0, 150) + '...' : result}</span>`;
+                }
+                div.innerHTML = html;
+                list.appendChild(div);
+            });
+            
+            section.style.display = 'block';
+            document.getElementById('logsContent').classList.add('expanded');
+        }
+        
+        function toggleLogs() {
+            const content = document.getElementById('logsContent');
+            const icon = document.getElementById('logsToggleIcon');
+            content.classList.toggle('expanded');
+            icon.textContent = content.classList.contains('expanded') ? '▼' : '▶';
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            input.value = '';
+            addMessage(text, true);
+            
+            const typing = document.getElementById('typing');
+            typing.style.display = 'flex';
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, message: text })
+                });
+                
+                const data = await response.json();
+                
+                typing.style.display = 'none';
+                
+                if (data.success) {
+                    addMessage(data.output, false);
+                    if (data.steps && data.steps.length > 0) {
+                        addLogs(data.steps);
+                    }
+                } else {
+                    addMessage(`❌ 错误: ${data.output}`, false);
+                }
+            } catch (error) {
+                typing.style.display = 'none';
+                addMessage(`❌ 网络错误: ${error.message}`, false);
+            }
+        }
+        
+        function clearLogs() {
+            document.getElementById('logsList').innerHTML = '';
+            document.getElementById('logsContent').classList.remove('expanded');
+            document.getElementById('logsToggleIcon').textContent = '▶';
+        }
+        
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        
+        document.getElementById('uploadArea').addEventListener('click', () => {
+            document.getElementById('fileInput').click();
+        });
+        
+        document.getElementById('fileInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    addMessage(`📁 文件上传成功: ${data.filename}`, false);
+                } else {
+                    addMessage(`❌ 文件上传失败: ${data.detail}`, false);
+                }
+            } catch (error) {
+                addMessage(`❌ 文件上传失败: ${error.message}`, false);
+            }
+            
+            e.target.value = '';
+        });
+        
+        renderTools();
+    </script>
+</body>
+</html>
